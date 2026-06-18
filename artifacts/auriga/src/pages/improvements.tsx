@@ -1,0 +1,204 @@
+import { useState } from "react";
+import { 
+  useListImprovements, 
+  useCreateImprovement, 
+  useDeleteImprovement,
+  getListImprovementsQueryKey
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Plus, Search, Trash2 } from "lucide-react";
+
+const improvementSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  description: z.string().optional(),
+  impactScore: z.coerce.number().min(0).max(10),
+  riskScore: z.coerce.number().min(0).max(10),
+  costScore: z.coerce.number().min(0).max(10),
+  complexityScore: z.coerce.number().min(0).max(10),
+  urgencyScore: z.coerce.number().min(0).max(10),
+});
+
+type FormValues = z.infer<typeof improvementSchema>;
+
+export function Improvements() {
+  const queryClient = useQueryClient();
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  
+  const { data: items, isLoading } = useListImprovements();
+  
+  const createMutation = useCreateImprovement();
+  const deleteMutation = useDeleteImprovement();
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(improvementSchema),
+    defaultValues: {
+      title: "",
+      impactScore: 5,
+      riskScore: 5,
+      costScore: 5,
+      complexityScore: 5,
+      urgencyScore: 5,
+    },
+  });
+
+  const onSubmit = (data: FormValues) => {
+    createMutation.mutate(
+      { data: data as any },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getListImprovementsQueryKey() });
+          setIsCreateOpen(false);
+          form.reset();
+        },
+      }
+    );
+  };
+
+  const handleDelete = (id: number) => {
+    if (confirm("Delete this improvement candidate?")) {
+      deleteMutation.mutate(
+        { id },
+        {
+          onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: getListImprovementsQueryKey() });
+          },
+        }
+      );
+    }
+  };
+
+  const filtered = items?.filter(item => 
+    item.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    item.id.toString().includes(searchTerm)
+  );
+
+  return (
+    <div className="space-y-6 flex flex-col h-full">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-mono font-bold tracking-tight text-primary">
+          IMPROVEMENT_PIPELINE
+        </h1>
+        
+        <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+          <DialogTrigger asChild>
+            <Button className="font-mono text-xs rounded-sm">
+              <Plus className="w-4 h-4 mr-2" /> ADD_CANDIDATE
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[600px] border-primary/20 bg-card rounded-sm">
+            <DialogHeader>
+              <DialogTitle className="font-mono text-primary">NEW_CANDIDATE</DialogTitle>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="font-mono text-xs text-muted-foreground">TITLE</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Describe the improvement..." className="font-mono text-sm rounded-sm bg-background border-border" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={form.control} name="impactScore" render={({field}) => (
+                    <FormItem><FormLabel className="font-mono text-xs text-muted-foreground">IMPACT (0-10)</FormLabel><FormControl><Input type="number" className="font-mono text-sm rounded-sm bg-background border-border" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={form.control} name="urgencyScore" render={({field}) => (
+                    <FormItem><FormLabel className="font-mono text-xs text-muted-foreground">URGENCY (0-10)</FormLabel><FormControl><Input type="number" className="font-mono text-sm rounded-sm bg-background border-border" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={form.control} name="riskScore" render={({field}) => (
+                    <FormItem><FormLabel className="font-mono text-xs text-muted-foreground">RISK (0-10)</FormLabel><FormControl><Input type="number" className="font-mono text-sm rounded-sm bg-background border-border" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={form.control} name="complexityScore" render={({field}) => (
+                    <FormItem><FormLabel className="font-mono text-xs text-muted-foreground">COMPLEXITY (0-10)</FormLabel><FormControl><Input type="number" className="font-mono text-sm rounded-sm bg-background border-border" {...field} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                </div>
+
+                <div className="flex justify-end pt-4">
+                  <Button type="submit" disabled={createMutation.isPending} className="font-mono text-xs rounded-sm">
+                    {createMutation.isPending ? "SAVING..." : "SAVE_RECORD"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="flex items-center gap-2 bg-card border border-border p-2 rounded-sm">
+        <Search className="w-4 h-4 text-muted-foreground ml-2" />
+        <Input 
+          placeholder="Search candidates..." 
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="border-0 bg-transparent focus-visible:ring-0 font-mono text-sm rounded-none"
+        />
+      </div>
+
+      <div className="flex-1 rounded-sm border border-border bg-card overflow-auto">
+        <Table>
+          <TableHeader className="bg-muted/50 sticky top-0 z-10 backdrop-blur">
+            <TableRow className="border-border">
+              <TableHead className="font-mono text-[10px] text-muted-foreground">SCORE</TableHead>
+              <TableHead className="font-mono text-[10px] text-muted-foreground">TITLE</TableHead>
+              <TableHead className="font-mono text-[10px] text-muted-foreground">IMPACT</TableHead>
+              <TableHead className="font-mono text-[10px] text-muted-foreground">RISK</TableHead>
+              <TableHead className="font-mono text-[10px] text-muted-foreground">STATUS</TableHead>
+              <TableHead className="font-mono text-[10px] text-muted-foreground text-right">ACTIONS</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-8 font-mono text-sm text-primary animate-pulse">
+                  LOADING_RECORDS...
+                </TableCell>
+              </TableRow>
+            ) : filtered?.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-8 font-mono text-sm text-muted-foreground">
+                  NO_RECORDS_FOUND
+                </TableCell>
+              </TableRow>
+            ) : (
+              filtered?.sort((a,b) => b.priorityScore - a.priorityScore).map((item) => (
+                <TableRow key={item.id} className="border-border hover:bg-muted/20 transition-colors">
+                  <TableCell className="font-mono text-sm font-bold text-primary">{item.priorityScore.toFixed(1)}</TableCell>
+                  <TableCell className="font-mono text-sm">{item.title}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{item.impactScore}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{item.riskScore}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="font-mono text-[10px] rounded-none uppercase border-border">
+                      {item.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive rounded-sm" onClick={() => handleDelete(item.id)}>
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}

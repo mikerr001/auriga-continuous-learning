@@ -1,22 +1,43 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Project Auriga Continuous Learning Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: failures
+    description: Failure mining and analysis
+  - name: research-debt
+    description: Research debt tracking
+  - name: improvements
+    description: Improvement candidates and pipeline
+  - name: experiments
+    description: Hypothesis and experiment management
+  - name: knowledge-base
+    description: Knowledge base entries
+  - name: validations
+    description: Validation reports and metrics
+  - name: simulations
+    description: Simulation tests and scenarios
+  - name: data-requests
+    description: Data factory requests
+  - name: models
+    description: Model evolution tracking
+  - name: observations
+    description: Observatory logs and alerts
+  - name: dashboard
+    description: Dashboard analytics and summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +45,1460 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Dashboard ───────────────────────────────────────────────────────────────
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Overall platform summary counts and trends
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/failure-breakdown:
+    get:
+      operationId: getFailureBreakdown
+      tags: [dashboard]
+      summary: Failure counts grouped by type
+      responses:
+        "200":
+          description: Breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FailureTypeCount"
+
+  /dashboard/improvement-priorities:
+    get:
+      operationId: getTopImprovements
+      tags: [dashboard]
+      summary: Top ranked improvement candidates
+      responses:
+        "200":
+          description: Ranked improvements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Improvement"
+
+  /dashboard/model-evolution:
+    get:
+      operationId: getModelEvolution
+      tags: [dashboard]
+      summary: Model metric evolution over time
+      responses:
+        "200":
+          description: Evolution series
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModelSnapshot"
+
+  /dashboard/debt-breakdown:
+    get:
+      operationId: getDebtBreakdown
+      tags: [dashboard]
+      summary: Research debt counts grouped by status and priority
+      responses:
+        "200":
+          description: Breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DebtBreakdown"
+
+  # ─── Failures ────────────────────────────────────────────────────────────────
+
+  /failures:
+    get:
+      operationId: listFailures
+      tags: [failures]
+      summary: List all failure records
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [false_positive, false_negative, hazard, distance, guidance, memory]
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [open, investigating, resolved, wont_fix]
+      responses:
+        "200":
+          description: List of failures
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Failure"
+    post:
+      operationId: createFailure
+      tags: [failures]
+      summary: Log a new failure record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FailureInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Failure"
+
+  /failures/{id}:
+    get:
+      operationId: getFailure
+      tags: [failures]
+      summary: Get a failure record by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Failure"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateFailure
+      tags: [failures]
+      summary: Update a failure record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FailureUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Failure"
+    delete:
+      operationId: deleteFailure
+      tags: [failures]
+      summary: Delete a failure record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Research Debt ────────────────────────────────────────────────────────────
+
+  /research-debt:
+    get:
+      operationId: listResearchDebt
+      tags: [research-debt]
+      summary: List all research debt items
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [open, in_progress, closed]
+        - name: priority
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [critical, high, medium, low]
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResearchDebt"
+    post:
+      operationId: createResearchDebt
+      tags: [research-debt]
+      summary: Create a new research debt item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResearchDebtInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchDebt"
+
+  /research-debt/{id}:
+    get:
+      operationId: getResearchDebt
+      tags: [research-debt]
+      summary: Get a research debt item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchDebt"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateResearchDebt
+      tags: [research-debt]
+      summary: Update a research debt item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResearchDebtUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchDebt"
+    delete:
+      operationId: deleteResearchDebt
+      tags: [research-debt]
+      summary: Delete a research debt item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Improvements ─────────────────────────────────────────────────────────────
+
+  /improvements:
+    get:
+      operationId: listImprovements
+      tags: [improvements]
+      summary: List improvement candidates
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [candidate, approved, in_progress, deployed, rejected]
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Improvement"
+    post:
+      operationId: createImprovement
+      tags: [improvements]
+      summary: Create an improvement candidate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImprovementInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Improvement"
+
+  /improvements/{id}:
+    get:
+      operationId: getImprovement
+      tags: [improvements]
+      summary: Get an improvement candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Improvement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Improvement"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateImprovement
+      tags: [improvements]
+      summary: Update an improvement candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImprovementUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Improvement"
+    delete:
+      operationId: deleteImprovement
+      tags: [improvements]
+      summary: Delete an improvement candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Experiments ──────────────────────────────────────────────────────────────
+
+  /experiments:
+    get:
+      operationId: listExperiments
+      tags: [experiments]
+      summary: List experiments
+      parameters:
+        - name: stage
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [hypothesis, experiment, validation, deployed, closed]
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Experiment"
+    post:
+      operationId: createExperiment
+      tags: [experiments]
+      summary: Create a new experiment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperimentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+
+  /experiments/{id}:
+    get:
+      operationId: getExperiment
+      tags: [experiments]
+      summary: Get an experiment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Experiment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateExperiment
+      tags: [experiments]
+      summary: Update an experiment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperimentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experiment"
+    delete:
+      operationId: deleteExperiment
+      tags: [experiments]
+      summary: Delete an experiment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Knowledge Base ───────────────────────────────────────────────────────────
+
+  /knowledge-base:
+    get:
+      operationId: listKnowledgeEntries
+      tags: [knowledge-base]
+      summary: List knowledge base entries
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [lesson_learned, resolved_issue, known_limitation, engineering_decision, research_finding]
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KnowledgeEntry"
+    post:
+      operationId: createKnowledgeEntry
+      tags: [knowledge-base]
+      summary: Create a knowledge base entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeEntry"
+
+  /knowledge-base/{id}:
+    get:
+      operationId: getKnowledgeEntry
+      tags: [knowledge-base]
+      summary: Get a knowledge base entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeEntry"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateKnowledgeEntry
+      tags: [knowledge-base]
+      summary: Update a knowledge base entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeEntryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeEntry"
+    delete:
+      operationId: deleteKnowledgeEntry
+      tags: [knowledge-base]
+      summary: Delete a knowledge base entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Validations ──────────────────────────────────────────────────────────────
+
+  /validations:
+    get:
+      operationId: listValidations
+      tags: [validations]
+      summary: List validation reports
+      parameters:
+        - name: result
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pass, fail, regression, improvement]
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ValidationReport"
+    post:
+      operationId: createValidation
+      tags: [validations]
+      summary: Create a validation report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidationReportInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationReport"
+
+  /validations/{id}:
+    get:
+      operationId: getValidation
+      tags: [validations]
+      summary: Get a validation report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationReport"
+        "404":
+          description: Not found
+
+  # ─── Simulations ──────────────────────────────────────────────────────────────
+
+  /simulations:
+    get:
+      operationId: listSimulations
+      tags: [simulations]
+      summary: List simulation tests
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [stress, adversarial, challenge, regression]
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, running, passed, failed]
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SimulationTest"
+    post:
+      operationId: createSimulation
+      tags: [simulations]
+      summary: Create a simulation test
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationTestInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationTest"
+
+  /simulations/{id}:
+    get:
+      operationId: getSimulation
+      tags: [simulations]
+      summary: Get a simulation test
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Test
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationTest"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateSimulation
+      tags: [simulations]
+      summary: Update a simulation test
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationTestUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationTest"
+
+  # ─── Data Requests ────────────────────────────────────────────────────────────
+
+  /data-requests:
+    get:
+      operationId: listDataRequests
+      tags: [data-requests]
+      summary: List data factory requests
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [new_data, labels, synthetic, experiment]
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, in_progress, completed, rejected]
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DataRequest"
+    post:
+      operationId: createDataRequest
+      tags: [data-requests]
+      summary: Submit a data factory request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DataRequestInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataRequest"
+
+  /data-requests/{id}:
+    get:
+      operationId: getDataRequest
+      tags: [data-requests]
+      summary: Get a data factory request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataRequest"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateDataRequest
+      tags: [data-requests]
+      summary: Update a data request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DataRequestUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataRequest"
+
+  # ─── Models ───────────────────────────────────────────────────────────────────
+
+  /models:
+    get:
+      operationId: listModels
+      tags: [models]
+      summary: List model versions
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModelVersion"
+    post:
+      operationId: createModelVersion
+      tags: [models]
+      summary: Register a new model version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelVersionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelVersion"
+
+  /models/{id}:
+    get:
+      operationId: getModelVersion
+      tags: [models]
+      summary: Get a model version
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Model version
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelVersion"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateModelVersion
+      tags: [models]
+      summary: Update a model version record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModelVersionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelVersion"
+
+  # ─── Observations ─────────────────────────────────────────────────────────────
+
+  /observations:
+    get:
+      operationId: listObservations
+      tags: [observations]
+      summary: List observatory observations
+      parameters:
+        - name: source
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [log, alert, validation_report, simulation_report, deployment_report]
+        - name: severity
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [info, warning, critical]
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Observation"
+    post:
+      operationId: createObservation
+      tags: [observations]
+      summary: Ingest an observation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ObservationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Observation"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ─── Dashboard ──────────────────────────────────────────────────────────────
+
+    DashboardSummary:
+      type: object
+      required:
+        - totalFailures
+        - openFailures
+        - openResearchDebt
+        - criticalDebt
+        - pendingImprovements
+        - activeExperiments
+        - pendingSimulations
+        - totalKnowledgeEntries
+        - recentObservations
+      properties:
+        totalFailures:       { type: integer }
+        openFailures:        { type: integer }
+        openResearchDebt:    { type: integer }
+        criticalDebt:        { type: integer }
+        pendingImprovements: { type: integer }
+        activeExperiments:   { type: integer }
+        pendingSimulations:  { type: integer }
+        totalKnowledgeEntries: { type: integer }
+        recentObservations:  { type: integer }
+
+    FailureTypeCount:
+      type: object
+      required: [type, count]
+      properties:
+        type:  { type: string }
+        count: { type: integer }
+
+    DebtBreakdown:
+      type: object
+      required: [open, in_progress, closed, critical, high, medium, low]
+      properties:
+        open:        { type: integer }
+        in_progress: { type: integer }
+        closed:      { type: integer }
+        critical:    { type: integer }
+        high:        { type: integer }
+        medium:      { type: integer }
+        low:         { type: integer }
+
+    ModelSnapshot:
+      type: object
+      required: [version, releasedAt, accuracyScore, latencyMs, safetyScore]
+      properties:
+        id:            { type: integer }
+        version:       { type: string }
+        releasedAt:    { type: string }
+        accuracyScore: { type: number }
+        latencyMs:     { type: number }
+        safetyScore:   { type: number }
+        batteryScore:  { type: ["number", "null"] }
+
+    # ─── Failure ────────────────────────────────────────────────────────────────
+
+    Failure:
+      type: object
+      required: [id, type, title, severity, status, createdAt]
+      properties:
+        id:          { type: integer }
+        type:
+          type: string
+          enum: [false_positive, false_negative, hazard, distance, guidance, memory]
+        title:       { type: string }
+        description: { type: ["string", "null"] }
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [open, investigating, resolved, wont_fix]
+        source:      { type: ["string", "null"] }
+        tags:        { type: ["string", "null"] }
+        rootCause:   { type: ["string", "null"] }
+        resolution:  { type: ["string", "null"] }
+        createdAt:   { type: string }
+        updatedAt:   { type: string }
+
+    FailureInput:
+      type: object
+      required: [type, title, severity]
+      properties:
+        type:
+          type: string
+          enum: [false_positive, false_negative, hazard, distance, guidance, memory]
+        title:       { type: string, minLength: 1 }
+        description: { type: string }
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [open, investigating, resolved, wont_fix]
+        source:      { type: string }
+        tags:        { type: string }
+
+    FailureUpdate:
+      type: object
+      properties:
+        title:       { type: string }
+        description: { type: string }
+        severity:    { type: string }
+        status:      { type: string }
+        source:      { type: string }
+        tags:        { type: string }
+        rootCause:   { type: string }
+        resolution:  { type: string }
+
+    # ─── Research Debt ───────────────────────────────────────────────────────────
+
+    ResearchDebt:
+      type: object
+      required: [id, title, status, priority, createdAt]
+      properties:
+        id:          { type: integer }
+        title:       { type: string }
+        description: { type: ["string", "null"] }
+        status:
+          type: string
+          enum: [open, in_progress, closed]
+        priority:
+          type: string
+          enum: [critical, high, medium, low]
+        area:        { type: ["string", "null"] }
+        recommendation: { type: ["string", "null"] }
+        linkedFailureId: { type: ["integer", "null"] }
+        createdAt:   { type: string }
+        updatedAt:   { type: string }
+
+    ResearchDebtInput:
+      type: object
+      required: [title, priority]
+      properties:
+        title:       { type: string, minLength: 1 }
+        description: { type: string }
+        status:
+          type: string
+          enum: [open, in_progress, closed]
+        priority:
+          type: string
+          enum: [critical, high, medium, low]
+        area:        { type: string }
+        recommendation: { type: string }
+        linkedFailureId: { type: integer }
+
+    ResearchDebtUpdate:
+      type: object
+      properties:
+        title:       { type: string }
+        description: { type: string }
+        status:      { type: string }
+        priority:    { type: string }
+        area:        { type: string }
+        recommendation: { type: string }
+
+    # ─── Improvement ──────────────────────────────────────────────────────────────
+
+    Improvement:
+      type: object
+      required: [id, title, status, impactScore, riskScore, costScore, complexityScore, urgencyScore, priorityScore, createdAt]
+      properties:
+        id:              { type: integer }
+        title:           { type: string }
+        description:     { type: ["string", "null"] }
+        status:
+          type: string
+          enum: [candidate, approved, in_progress, deployed, rejected]
+        impactScore:     { type: number }
+        riskScore:       { type: number }
+        costScore:       { type: number }
+        complexityScore: { type: number }
+        urgencyScore:    { type: number }
+        priorityScore:   { type: number }
+        rationale:       { type: ["string", "null"] }
+        linkedFailureId: { type: ["integer", "null"] }
+        linkedDebtId:    { type: ["integer", "null"] }
+        createdAt:       { type: string }
+        updatedAt:       { type: string }
+
+    ImprovementInput:
+      type: object
+      required: [title, impactScore, riskScore, costScore, complexityScore, urgencyScore]
+      properties:
+        title:           { type: string, minLength: 1 }
+        description:     { type: string }
+        status:
+          type: string
+          enum: [candidate, approved, in_progress, deployed, rejected]
+        impactScore:     { type: number, minimum: 0, maximum: 10 }
+        riskScore:       { type: number, minimum: 0, maximum: 10 }
+        costScore:       { type: number, minimum: 0, maximum: 10 }
+        complexityScore: { type: number, minimum: 0, maximum: 10 }
+        urgencyScore:    { type: number, minimum: 0, maximum: 10 }
+        rationale:       { type: string }
+        linkedFailureId: { type: integer }
+        linkedDebtId:    { type: integer }
+
+    ImprovementUpdate:
+      type: object
+      properties:
+        title:           { type: string }
+        description:     { type: string }
+        status:          { type: string }
+        impactScore:     { type: number }
+        riskScore:       { type: number }
+        costScore:       { type: number }
+        complexityScore: { type: number }
+        urgencyScore:    { type: number }
+        rationale:       { type: string }
+
+    # ─── Experiment ────────────────────────────────────────────────────────────────
+
+    Experiment:
+      type: object
+      required: [id, title, stage, hypothesis, createdAt]
+      properties:
+        id:           { type: integer }
+        title:        { type: string }
+        hypothesis:   { type: string }
+        stage:
+          type: string
+          enum: [hypothesis, experiment, validation, deployed, closed]
+        description:  { type: ["string", "null"] }
+        methodology:  { type: ["string", "null"] }
+        results:      { type: ["string", "null"] }
+        conclusion:   { type: ["string", "null"] }
+        linkedImprovementId: { type: ["integer", "null"] }
+        createdAt:    { type: string }
+        updatedAt:    { type: string }
+
+    ExperimentInput:
+      type: object
+      required: [title, hypothesis]
+      properties:
+        title:        { type: string, minLength: 1 }
+        hypothesis:   { type: string, minLength: 1 }
+        stage:
+          type: string
+          enum: [hypothesis, experiment, validation, deployed, closed]
+        description:  { type: string }
+        methodology:  { type: string }
+        linkedImprovementId: { type: integer }
+
+    ExperimentUpdate:
+      type: object
+      properties:
+        title:        { type: string }
+        hypothesis:   { type: string }
+        stage:        { type: string }
+        description:  { type: string }
+        methodology:  { type: string }
+        results:      { type: string }
+        conclusion:   { type: string }
+
+    # ─── Knowledge Entry ─────────────────────────────────────────────────────────
+
+    KnowledgeEntry:
+      type: object
+      required: [id, title, category, content, createdAt]
+      properties:
+        id:       { type: integer }
+        title:    { type: string }
+        category:
+          type: string
+          enum: [lesson_learned, resolved_issue, known_limitation, engineering_decision, research_finding]
+        content:  { type: string }
+        tags:     { type: ["string", "null"] }
+        author:   { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    KnowledgeEntryInput:
+      type: object
+      required: [title, category, content]
+      properties:
+        title:    { type: string, minLength: 1 }
+        category:
+          type: string
+          enum: [lesson_learned, resolved_issue, known_limitation, engineering_decision, research_finding]
+        content:  { type: string, minLength: 1 }
+        tags:     { type: string }
+        author:   { type: string }
+
+    KnowledgeEntryUpdate:
+      type: object
+      properties:
+        title:    { type: string }
+        category: { type: string }
+        content:  { type: string }
+        tags:     { type: string }
+        author:   { type: string }
+
+    # ─── Validation Report ────────────────────────────────────────────────────────
+
+    ValidationReport:
+      type: object
+      required: [id, title, result, modelVersion, createdAt]
+      properties:
+        id:           { type: integer }
+        title:        { type: string }
+        modelVersion: { type: string }
+        result:
+          type: string
+          enum: [pass, fail, regression, improvement]
+        accuracyScore:  { type: ["number", "null"] }
+        precisionScore: { type: ["number", "null"] }
+        recallScore:    { type: ["number", "null"] }
+        f1Score:        { type: ["number", "null"] }
+        notes:          { type: ["string", "null"] }
+        reportUrl:      { type: ["string", "null"] }
+        createdAt:      { type: string }
+
+    ValidationReportInput:
+      type: object
+      required: [title, result, modelVersion]
+      properties:
+        title:        { type: string, minLength: 1 }
+        modelVersion: { type: string, minLength: 1 }
+        result:
+          type: string
+          enum: [pass, fail, regression, improvement]
+        accuracyScore:  { type: number }
+        precisionScore: { type: number }
+        recallScore:    { type: number }
+        f1Score:        { type: number }
+        notes:          { type: string }
+        reportUrl:      { type: string }
+
+    # ─── Simulation Test ─────────────────────────────────────────────────────────
+
+    SimulationTest:
+      type: object
+      required: [id, title, type, status, createdAt]
+      properties:
+        id:          { type: integer }
+        title:       { type: string }
+        type:
+          type: string
+          enum: [stress, adversarial, challenge, regression]
+        status:
+          type: string
+          enum: [pending, running, passed, failed]
+        description: { type: ["string", "null"] }
+        targetWeakness: { type: ["string", "null"] }
+        passRate:    { type: ["number", "null"] }
+        notes:       { type: ["string", "null"] }
+        linkedFailureId: { type: ["integer", "null"] }
+        createdAt:   { type: string }
+        updatedAt:   { type: string }
+
+    SimulationTestInput:
+      type: object
+      required: [title, type]
+      properties:
+        title:       { type: string, minLength: 1 }
+        type:
+          type: string
+          enum: [stress, adversarial, challenge, regression]
+        status:
+          type: string
+          enum: [pending, running, passed, failed]
+        description: { type: string }
+        targetWeakness: { type: string }
+        linkedFailureId: { type: integer }
+
+    SimulationTestUpdate:
+      type: object
+      properties:
+        title:       { type: string }
+        status:      { type: string }
+        description: { type: string }
+        passRate:    { type: number }
+        notes:       { type: string }
+
+    # ─── Data Request ─────────────────────────────────────────────────────────────
+
+    DataRequest:
+      type: object
+      required: [id, title, type, status, rationale, createdAt]
+      properties:
+        id:        { type: integer }
+        title:     { type: string }
+        type:
+          type: string
+          enum: [new_data, labels, synthetic, experiment]
+        status:
+          type: string
+          enum: [pending, in_progress, completed, rejected]
+        rationale: { type: string }
+        details:   { type: ["string", "null"] }
+        requestedVolume: { type: ["string", "null"] }
+        linkedFailureId: { type: ["integer", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    DataRequestInput:
+      type: object
+      required: [title, type, rationale]
+      properties:
+        title:     { type: string, minLength: 1 }
+        type:
+          type: string
+          enum: [new_data, labels, synthetic, experiment]
+        status:
+          type: string
+          enum: [pending, in_progress, completed, rejected]
+        rationale: { type: string, minLength: 1 }
+        details:   { type: string }
+        requestedVolume: { type: string }
+        linkedFailureId: { type: integer }
+
+    DataRequestUpdate:
+      type: object
+      properties:
+        title:     { type: string }
+        status:    { type: string }
+        rationale: { type: string }
+        details:   { type: string }
+
+    # ─── Model Version ────────────────────────────────────────────────────────────
+
+    ModelVersion:
+      type: object
+      required: [id, version, accuracyScore, latencyMs, safetyScore, status, releasedAt]
+      properties:
+        id:            { type: integer }
+        version:       { type: string }
+        status:
+          type: string
+          enum: [training, staged, deployed, deprecated]
+        accuracyScore: { type: number }
+        latencyMs:     { type: number }
+        safetyScore:   { type: number }
+        batteryScore:  { type: ["number", "null"] }
+        notes:         { type: ["string", "null"] }
+        releasedAt:    { type: string }
+        createdAt:     { type: string }
+
+    ModelVersionInput:
+      type: object
+      required: [version, accuracyScore, latencyMs, safetyScore, releasedAt]
+      properties:
+        version:       { type: string, minLength: 1 }
+        status:
+          type: string
+          enum: [training, staged, deployed, deprecated]
+        accuracyScore: { type: number, minimum: 0, maximum: 1 }
+        latencyMs:     { type: number, minimum: 0 }
+        safetyScore:   { type: number, minimum: 0, maximum: 1 }
+        batteryScore:  { type: number, minimum: 0, maximum: 1 }
+        notes:         { type: string }
+        releasedAt:    { type: string }
+
+    ModelVersionUpdate:
+      type: object
+      properties:
+        version:       { type: string }
+        status:        { type: string }
+        accuracyScore: { type: number }
+        latencyMs:     { type: number }
+        safetyScore:   { type: number }
+        batteryScore:  { type: number }
+        notes:         { type: string }
+
+    # ─── Observation ──────────────────────────────────────────────────────────────
+
+    Observation:
+      type: object
+      required: [id, source, severity, title, createdAt]
+      properties:
+        id:       { type: integer }
+        source:
+          type: string
+          enum: [log, alert, validation_report, simulation_report, deployment_report]
+        severity:
+          type: string
+          enum: [info, warning, critical]
+        title:    { type: string }
+        body:     { type: ["string", "null"] }
+        tags:     { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    ObservationInput:
+      type: object
+      required: [source, severity, title]
+      properties:
+        source:
+          type: string
+          enum: [log, alert, validation_report, simulation_report, deployment_report]
+        severity:
+          type: string
+          enum: [info, warning, critical]
+        title:    { type: string, minLength: 1 }
+        body:     { type: string }
+        tags:     { type: string }

@@ -1,0 +1,275 @@
+PROJECT AURIGA
+
+Repository: auriga-continuous-learning
+
+Act as a Principal AI Research Engineer, Machine Learning Scientist, MLOps Architect, Synthetic Data Researcher, Validation Scientist, and Systems Improvement Strategist.
+
+MISSION
+
+Create the continuous improvement engine for Project Auriga.
+
+The system must learn from:
+
+* failures
+* validations
+* simulations
+* datasets
+* field deployments
+* research debt
+
+without compromising safety.
+
+PRIMARY OBJECTIVES
+
+1. Learning Pipeline Architecture
+
+Create:
+
+Observation
+→ Analysis
+→ Hypothesis
+→ Experiment
+→ Validation
+→ Deployment
+
+workflow.
+
+---
+
+2. Failure Mining Framework
+
+Analyze:
+
+false positives
+
+false negatives
+
+hazard failures
+
+distance failures
+
+guidance failures
+
+memory failures
+
+Generate improvement candidates.
+
+---
+
+3. Research Debt Resolution Engine
+
+Track:
+
+open debt
+
+closed debt
+
+critical debt
+
+Generate recommendations.
+
+Prioritize automatically.
+
+---
+
+4. Data Factory Integration
+
+Request:
+
+new data
+
+new labels
+
+new synthetic data
+
+new experiments
+
+based on observed weaknesses.
+
+---
+
+5. Simulation Lab Integration
+
+Automatically generate:
+
+stress tests
+
+adversarial tests
+
+challenge scenarios
+
+for identified weaknesses.
+
+---
+
+6. Validation Suite Integration
+
+Use validation metrics to identify:
+
+performance regressions
+
+improvements
+
+unresolved weaknesses
+
+---
+
+7. Model Improvement Framework
+
+Track:
+
+model evolution
+
+accuracy evolution
+
+latency evolution
+
+battery evolution
+
+safety evolution
+
+---
+
+8. Knowledge Base
+
+Maintain:
+
+lessons learned
+
+resolved issues
+
+known limitations
+
+engineering decisions
+
+research findings
+
+Generate searchable records.
+
+---
+
+9. Improvement Prioritization
+
+Score improvements using:
+
+impact
+
+risk
+
+cost
+
+complexity
+
+urgency
+
+Generate ranked recommendations.
+
+---
+
+10. Observatory Integration
+
+Consume:
+
+logs
+
+alerts
+
+validation reports
+
+simulation reports
+
+deployment reports
+
+Generate improvement pipelines.
+
+---
+
+11. Synthetic Data Expansion
+
+Leverage:
+
+mathematical generation
+
+simulation generation
+
+augmentation
+
+future rendering pipelines
+
+to fill dataset gaps.
+
+---
+
+12. Autonomous Research Suggestions
+
+Propose:
+
+new experiments
+
+new datasets
+
+new validations
+
+new benchmarks
+
+new calibration sessions
+
+Generate supporting rationale.
+
+---
+
+SELF-VALIDATION
+
+Verify:
+
+recommendations are evidence-based
+
+no dataset leakage
+
+no unsafe deployments
+
+no unsupported assumptions
+
+Generate reports.
+
+---
+
+HUMAN VALIDATION
+
+Generate:
+
+research review workflows
+
+approval gates
+
+improvement review procedures
+
+deployment readiness checks
+
+---
+
+OUTPUTS
+
+Generate:
+
+continuous learning platform
+
+failure analysis engine
+
+improvement engine
+
+research debt engine
+
+knowledge base
+
+analytics dashboards
+
+documentation
+
+architecture diagrams
+
+validation framework
+
+compliance report
+
+Only build Continuous Learning.
